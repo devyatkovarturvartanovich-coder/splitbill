@@ -13,7 +13,7 @@
     if (amount <= 0) return { ok: false, error: "Сумма должна быть больше 0" };
     if (amount > MAX_AMOUNT) return { ok: false, error: "Сумма не больше 1 000 000 ₽" };
     if (isNaN(tip) || tip < 0 || tip > 100) return { ok: false, error: "Чаевые от 0 до 100%" };
-    if (!Number.isInteger(people) || people < 0 || people > MAX_PEOPLE) return { ok: false, error: "Количество человек от 1 до 50" };
+    if (!Number.isInteger(people) || people < 1 || people > MAX_PEOPLE) return { ok: false, error: "Количество человек от 1 до 50" };
     return { ok: true, error: null };
   }
 
