@@ -1,0 +1,56 @@
+name: CI/CD SplitBill
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    name: Проверка и тесты
+    runs-on: ubuntu-latest
+    steps:
+      - name: Получение кода
+        uses: actions/checkout@v4
+
+      - name: Установка Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Проверка синтаксиса и HTML
+        run: npm run lint
+
+      - name: Автотесты
+        run: npm test
+
+      - name: Сборка
+        run: npm run build
+
+      - name: Сохранение сборки
+        uses: actions/upload-artifact@v4
+        with:
+          name: splitbill-build
+          path: dist
+
+  deploy:
+    name: Публикация на GitHub Pages
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Получение сборки
+        uses: actions/download-artifact@v4
+        with:
+          name: splitbill-build
+          path: dist
+
+      - name: Публикация в ветку gh-pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: dist
